@@ -25,10 +25,16 @@ const T={
  read:{en:'Read chapter',bn:'অধ্যায়টি পড়ো'},skip:{en:'Skip to content',bn:'মূল লেখায় যাও'},
  storyE:{en:'The story',bn:'গল্পটি'},chapE:{en:'Chapters',bn:'অধ্যায়'},timeE:{en:'Timeline',bn:'সময়রেখা'},faqE:{en:'Questions',bn:'প্রশ্ন'},srcE:{en:'Trust & sources',bn:'আস্থা ও সূত্র'},aboutE:{en:'The author',bn:'লেখক'},nextE:{en:'Continue reading',bn:'পড়া চালিয়ে যাও'},
  rights:{en:'Amazon Untold. Facts kept realistic; legends honoured as legends.',bn:'Amazon Untold। তথ্য বাস্তবসম্মত; কিংবদন্তি কিংবদন্তি হিসেবেই সম্মানিত।'}};
+const I={
+ leaf:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-4 3-8 9-9 3.5-.6 7 0 7 0s-.4 4.5-1.6 8C16.6 16.6 14 20 11 20Z"/><path d="M4 21c4-6 8-10 12-12"/></svg>,
+ sun:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>,
+ moon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>,
+ menu:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>,
+ close:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>};
 export default function Page(){
  const [lang,setLang]=useState<Lang>('en');const [dark,setDark]=useState(false);const [view,setView]=useState('home');const [menu,setMenu]=useState(false);const [scrolled,setScrolled]=useState(false);const [progress,setProgress]=useState(0);
  useEffect(()=>{const l=localStorage.getItem('amazon-untold-lang-v1');if(l==='bn'||l==='en')setLang(l);
-  const d=localStorage.getItem('amazon-untold-theme-v1');if(d)setDark(d==='dark');
+  setDark(document.documentElement.dataset.theme==='dark');
   const h=location.hash.replace('#','');if(chapters.some(c=>c.id===h))setView(h);},[]);
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('amazon-untold-theme-v1',dark?'dark':'light')},[dark]);
  useEffect(()=>{localStorage.setItem('amazon-untold-lang-v1',lang);document.documentElement.lang=lang},[lang]);
@@ -45,7 +51,7 @@ export default function Page(){
  <header className={scrolled?'scrolled':''}><div className="progress" style={{width:progress+'%'}} aria-hidden="true"/>
   <div className="bar">
    <button type="button" className="brand" onClick={()=>go('home')} aria-label="Amazon Untold — home">
-    <span className="brandMark" aria-hidden="true">🌿</span>
+    <span className="brandMark" aria-hidden="true">{I.leaf}</span>
     <span className="brandText"><strong>Amazon <em>Untold</em></strong><small>{T.tagline[lang]}</small></span>
    </button>
    <nav className="deskNav" aria-label="Sections">
@@ -55,17 +61,17 @@ export default function Page(){
    <div className="spacer"/>
    <div className="seg" role="group" aria-label="Language">
     <button type="button" className={lang==='en'?'on':''} aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button>
-    <button type="button" className={lang==='bn'?'on':''} aria-pressed={lang==='bn'} onClick={()=>setLang('bn')}>বাংলা</button>
+    <button type="button" className={lang==='bn'?'on':''} aria-pressed={lang==='bn'} onClick={()=>setLang('bn')}><span className="bnFull">বাংলা</span><span className="bnShort" aria-hidden="true">বাং</span></button>
    </div>
-   <button type="button" className="iconBtn" onClick={()=>setDark(!dark)} aria-label={dark?'Light theme':'Dark theme'} title={dark?'Light':'Dark'}>{dark?'☀️':'🌙'}</button>
-   <button type="button" className="iconBtn burger" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu?T.close[lang]:T.menu[lang]}>{menu?'✕':'☰'}</button>
+   <button type="button" className="iconBtn" onClick={()=>setDark(!dark)} aria-pressed={dark} aria-label={dark?(lang==='bn'?'হালকা থিম':'Light theme'):(lang==='bn'?'রাতের থিম':'Dark / night theme')} title={dark?'Light':'Dark'}>{dark?I.sun:I.moon}</button>
+   <button type="button" className="iconBtn burger" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu?T.close[lang]:T.menu[lang]}>{menu?I.close:I.menu}</button>
   </div>
   <nav className="chapterStrip" aria-label="Chapters">
    {chapters.map(c=><button type="button" key={c.id} className={view===c.id?'on':''} aria-current={view===c.id?'page':undefined} onClick={()=>go(c.id)}>{c.icon} {c.title[lang]}</button>)}
   </nav>
   {menu&&<div className="mobileMenu" id="mobile-menu">
    <nav aria-label="Sections">
-    <button type="button" className={view==='home'?'on':''} onClick={()=>go('home')}>🏠 {T.home[lang]}</button>
+    <button type="button" className={view==='home'?'on':''} onClick={()=>go('home')}>{T.home[lang]}</button>
     {sections.map(([id,label])=><button type="button" key={id} onClick={()=>goSection(id)}>{label}</button>)}
    </nav>
    <p className="menuHead">{T.chapters[lang]}</p>
@@ -120,7 +126,7 @@ export default function Page(){
   <div className="footGrid">
    <div className="footBrand">
     <button type="button" className="brand footBrandBtn" onClick={()=>go('home')} aria-label="Amazon Untold — home">
-     <span className="brandMark" aria-hidden="true">🌿</span>
+     <span className="brandMark" aria-hidden="true">{I.leaf}</span>
      <span className="brandText"><strong>Amazon <em>Untold</em></strong><small>{T.tagline[lang]}</small></span>
     </button>
     <p>{T.footAbout[lang]}</p>
