@@ -22,6 +22,8 @@ const T={
  footAbout:{en:'A detailed, realistic journey through the Amazon — rivers, wildlife, peoples, history, plants, legends and conservation.',bn:'এমাজনের মধ্য দিয়ে বিস্তারিত, বাস্তবসম্মত যাত্রা — নদী, বন্যপ্রাণী, মানুষ, ইতিহাস, গাছপালা, কিংবদন্তি ও সংরক্ষণ।'},
  exploreH:{en:'Explore',bn:'ঘুরে দেখো'},authorH:{en:'Author',bn:'লেখক'},
  authorP:{en:'Isahak Ali — web developer from Dinajpur, Bangladesh, building modern websites with AI.',bn:'ইসাহাক আলী — দিনাজপুর, বাংলাদেশের ওয়েব ডেভেলপার, AI দিয়ে আধুনিক ওয়েবসাইট বানান।'},
+ read:{en:'Read chapter',bn:'অধ্যায়টি পড়ো'},skip:{en:'Skip to content',bn:'মূল লেখায় যাও'},
+ storyE:{en:'The story',bn:'গল্পটি'},chapE:{en:'Chapters',bn:'অধ্যায়'},timeE:{en:'Timeline',bn:'সময়রেখা'},faqE:{en:'Questions',bn:'প্রশ্ন'},srcE:{en:'Trust & sources',bn:'আস্থা ও সূত্র'},aboutE:{en:'The author',bn:'লেখক'},nextE:{en:'Continue reading',bn:'পড়া চালিয়ে যাও'},
  rights:{en:'Amazon Untold. Facts kept realistic; legends honoured as legends.',bn:'Amazon Untold। তথ্য বাস্তবসম্মত; কিংবদন্তি কিংবদন্তি হিসেবেই সম্মানিত।'}};
 export default function Page(){
  const [lang,setLang]=useState<Lang>('en');const [dark,setDark]=useState(false);const [view,setView]=useState('home');const [menu,setMenu]=useState(false);const [scrolled,setScrolled]=useState(false);const [progress,setProgress]=useState(0);
@@ -34,8 +36,12 @@ export default function Page(){
  const go=(v:string)=>{setMenu(false);setView(v);history.replaceState(null,'',v==='home'?'#':'#'+v);window.scrollTo({top:0,behavior:'smooth'})};
  const goSection=(id:string)=>{setMenu(false);const scroll=()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});if(view!=='home'){setView('home');history.replaceState(null,'','#');setTimeout(scroll,80)}else scroll()};
  const sections:[string,string][]=[['chapters',T.chapters[lang]],['timeline',T.timeline[lang]],['faq',T.faq[lang]],['sources',T.sources[lang]],['about',T.about[lang]]];
+ useEffect(()=>{const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(e=>io.observe(e));return()=>io.disconnect()},[view,lang]);
  const ch=chapters.find(c=>c.id===view);const idx=ch?chapters.indexOf(ch):-1;
  return <div>
+ <a className="skip" href="#main">{T.skip[lang]}</a>
  <header className={scrolled?'scrolled':''}><div className="progress" style={{width:progress+'%'}} aria-hidden="true"/>
   <div className="bar">
    <button type="button" className="brand" onClick={()=>go('home')} aria-label="Amazon Untold — home">
@@ -68,36 +74,46 @@ export default function Page(){
    </nav>
   </div>}
  </header>
- {!ch&&<main>
+ {!ch&&<main id="main">
   <section className="hero"><img src={IMAGES.hero} alt="Amazon river through rainforest"/>
-   <div className="heroIn"><div className="kicker">{T.heroK[lang]}</div><h1>{T.heroT[lang]}</h1>
+   <div className="heroIn"><p className="eyebrow light"><span/>{T.heroK[lang]}</p><h1>{T.heroT[lang]}</h1>
    <p className="lead">{T.heroL[lang]}</p>
-   <button className="on" onClick={()=>document.getElementById('chapters')?.scrollIntoView({behavior:'smooth'})}>{T.start[lang]}</button>
+   <div className="heroCtas"><button className="cta" onClick={()=>document.getElementById('chapters')?.scrollIntoView({behavior:'smooth'})}>{T.start[lang]}</button>
+   <button className="cta ghostLight" onClick={()=>goSection('timeline')}>{T.timeline[lang]}</button></div>
    <div className="credit">Photo: IFLScience</div></div></section>
-  <section className="wrap"><h2>{T.introH[lang]}</h2><p className="lead muted">{T.introP[lang]}</p></section>
-  <section className="wrap" id="chapters"><h2>{T.explore[lang]}</h2><div className="grid">
-   {chapters.map(c=><article className="card" key={c.id} onClick={()=>go(c.id)}>
-    <img src={c.img} alt={c.title.en}/><div><div>{c.icon}</div><h3>{c.title[lang]}</h3>
-    <p className="muted">{c.tag[lang]}</p><p className="muted">{c.intro[lang]}</p></div></article>)}
+  <section className="wrap introWrap reveal"><p className="eyebrow"><span/>{T.storyE[lang]}</p><h2>{T.introH[lang]}</h2><p className="lead muted">{T.introP[lang]}</p></section>
+  <section className="wrap" id="chapters"><div className="secHead reveal"><p className="eyebrow"><span/>{T.chapE[lang]}</p><h2>{T.explore[lang]}</h2></div><div className="grid">
+   {chapters.map((c,i)=><article className={'card reveal'+(i===0?' featured':'')} key={c.id} onClick={()=>go(c.id)}>
+    <div className="cardMedia"><img src={c.img} alt={c.title.en} loading="lazy"/><span className="cardIcon" aria-hidden="true">{c.icon}</span></div>
+    <div className="cardBody"><p className="eyebrow small"><span/>{c.tag[lang]}</p><h3>{c.title[lang]}</h3>
+    <p className="muted cardIntro">{c.intro[lang]}</p>
+    <button type="button" className="readLink" onClick={e=>{e.stopPropagation();go(c.id)}}>{T.read[lang]} <span aria-hidden="true">→</span></button></div></article>)}
   </div></section>
-  <section className="wrap" id="timeline"><h2>{T.tlH[lang]}</h2><div className="timeline">
-   {timeline.map((t,i)=><div className="tl" key={i}><strong>{t.y[lang]}</strong><span className="muted">{t.t[lang]}</span></div>)}
+  <section className="wrap" id="timeline"><div className="secHead reveal"><p className="eyebrow"><span/>{T.timeE[lang]}</p><h2>{T.tlH[lang]}</h2></div><div className="timeline">
+   {timeline.map((t,i)=><div className="tl reveal" key={i}><strong>{t.y[lang]}</strong><span className="muted">{t.t[lang]}</span></div>)}
   </div></section>
-  <section className="wrap" id="faq"><h2>{T.faqH[lang]}</h2>
-   {faq.map((f,i)=><details key={i}><summary>{f.q[lang]}</summary><p className="muted">{f.a[lang]}</p></details>)}
-   <h2 id="sources" style={{marginTop:44}}>{T.srcH[lang]}</h2><p className="lead muted">{T.srcP[lang]}</p>
-   <h2 id="about" style={{marginTop:44}}>{T.aboutH[lang]}</h2><p className="lead muted">{T.aboutP[lang]}</p>
+  <section className="wrap" id="faq"><div className="secHead reveal"><p className="eyebrow"><span/>{T.faqE[lang]}</p><h2>{T.faqH[lang]}</h2></div>
+   {faq.map((f,i)=><details className="reveal" key={i}><summary>{f.q[lang]}</summary><p className="muted">{f.a[lang]}</p></details>)}
+   <div className="duo">
+    <div className="reveal" id="sources"><p className="eyebrow"><span/>{T.srcE[lang]}</p><h2 className="duoH">{T.srcH[lang]}</h2><p className="muted duoP">{T.srcP[lang]}</p></div>
+    <div className="reveal" id="about"><p className="eyebrow"><span/>{T.aboutE[lang]}</p><h2 className="duoH">{T.aboutH[lang]}</h2><p className="muted duoP">{T.aboutP[lang]}</p></div>
+   </div>
   </section>
  </main>}
- {ch&&<main>
+ {ch&&<main id="main">
   <section className="chapHero"><img src={ch.img} alt={ch.title.en}/>
-   <div className="over"><div><div className="kicker">{ch.icon} {ch.tag[lang]}</div><h2>{ch.title[lang]}</h2>
+   <div className="over"><div><p className="eyebrow light"><span/>{ch.icon} {ch.tag[lang]}</p><h2>{ch.title[lang]}</h2>
    <div className="credit">{ch.credit}</div></div></div></section>
-  <article className="article"><button onClick={()=>go('home')}>{T.back[lang]}</button>
-   <p className="lead">{ch.intro[lang]}</p>
-   {ch.sections.map((s,i)=><div key={i}><h3>{s.h[lang]}</h3><p>{s.p[lang]}</p></div>)}
-   <h3>{T.facts[lang]}</h3>{ch.facts[lang].map((f,i)=><div className="fact" key={i}>{f}</div>)}
-   <p style={{marginTop:36}}><button className="on" onClick={()=>go(chapters[(idx+1)%chapters.length].id)}>{T.next[lang]} {chapters[(idx+1)%chapters.length].title[lang]}</button></p>
+  <article className="article"><button type="button" className="pillGhost" onClick={()=>go('home')}>{T.back[lang]}</button>
+   <p className="lead drop">{ch.intro[lang]}</p>
+   {ch.sections.map((s,i)=><section className="chapSec reveal" key={i}><h3>{s.h[lang]}</h3><p>{s.p[lang]}</p></section>)}
+   <div className="factsBox reveal"><p className="eyebrow"><span/>{T.facts[lang]}</p>
+   {ch.facts[lang].map((f,i)=><div className="fact" key={i}>{f}</div>)}</div>
+   <button type="button" className="nextBanner reveal" onClick={()=>go(chapters[(idx+1)%chapters.length].id)}>
+    <img src={chapters[(idx+1)%chapters.length].img} alt="" loading="lazy"/>
+    <span className="nextIn"><span className="eyebrow light"><span/>{T.nextE[lang]}</span>
+    <strong>{chapters[(idx+1)%chapters.length].title[lang]}</strong>
+    <span className="nextCta">{T.next[lang]}</span></span></button>
   </article>
  </main>}
  <footer>
