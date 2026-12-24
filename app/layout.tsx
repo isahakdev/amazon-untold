@@ -1,0 +1,3 @@
+import './globals.css';
+export const metadata={title:'Amazon Untold — Unknown Stories of the Rainforest',description:'A detailed journey through the Amazon rainforest: rivers, wildlife, Indigenous peoples, history, plants, legends and conservation. By Isahak Ali.',openGraph:{title:'Amazon Untold',description:'Unknown stories of the Amazon rainforest — rivers, wildlife, peoples, history and mysteries.',images:['https://assets.iflscience.com/assets/articleNo/77608/aImg/81438/amazon-m.png']}};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
