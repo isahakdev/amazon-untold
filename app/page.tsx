@@ -15,24 +15,58 @@ const T={
  aboutH:{en:'About this site',bn:'এই সাইট সম্পর্কে'},
  aboutP:{en:'Amazon Untold is a storytelling and learning project by Isahak Ali, a web developer from Dinajpur, Bangladesh, building modern websites with AI. Also live on WordPress.',bn:'Amazon Untold ইসাহাক আলীর গল্প বলা ও শেখার প্রকল্প — দিনাজপুর, বাংলাদেশের ওয়েব ডেভেলপার, AI দিয়ে আধুনিক ওয়েবসাইট বানান। WordPress-এও লাইভ আছে।'},
  back:{en:'← All chapters',bn:'← সব অধ্যায়'},facts:{en:'Worth knowing',bn:'জেনে রাখা ভালো'},
- next:{en:'Next chapter →',bn:'পরের অধ্যায় →'}};
+ next:{en:'Next chapter →',bn:'পরের অধ্যায় →'},
+ chapters:{en:'Chapters',bn:'অধ্যায়'},timeline:{en:'Timeline',bn:'সময়রেখা'},faq:{en:'FAQ',bn:'প্রশ্নোত্তর'},sources:{en:'Sources',bn:'সূত্র'},about:{en:'About',bn:'সম্পর্কে'},
+ menu:{en:'Menu',bn:'মেনু'},close:{en:'Close menu',bn:'মেনু বন্ধ করো'},top:{en:'Back to top',bn:'উপরে ফিরে যাও'},
+ tagline:{en:'Unknown stories of the rainforest',bn:'বৃষ্টিবনের অজানা গল্প'},
+ footAbout:{en:'A detailed, realistic journey through the Amazon — rivers, wildlife, peoples, history, plants, legends and conservation.',bn:'এমাজনের মধ্য দিয়ে বিস্তারিত, বাস্তবসম্মত যাত্রা — নদী, বন্যপ্রাণী, মানুষ, ইতিহাস, গাছপালা, কিংবদন্তি ও সংরক্ষণ।'},
+ exploreH:{en:'Explore',bn:'ঘুরে দেখো'},authorH:{en:'Author',bn:'লেখক'},
+ authorP:{en:'Isahak Ali — web developer from Dinajpur, Bangladesh, building modern websites with AI.',bn:'ইসাহাক আলী — দিনাজপুর, বাংলাদেশের ওয়েব ডেভেলপার, AI দিয়ে আধুনিক ওয়েবসাইট বানান।'},
+ rights:{en:'Amazon Untold. Facts kept realistic; legends honoured as legends.',bn:'Amazon Untold। তথ্য বাস্তবসম্মত; কিংবদন্তি কিংবদন্তি হিসেবেই সম্মানিত।'}};
 export default function Page(){
- const [lang,setLang]=useState<Lang>('en');const [dark,setDark]=useState(false);const [view,setView]=useState('home');
+ const [lang,setLang]=useState<Lang>('en');const [dark,setDark]=useState(false);const [view,setView]=useState('home');const [menu,setMenu]=useState(false);const [scrolled,setScrolled]=useState(false);const [progress,setProgress]=useState(0);
  useEffect(()=>{const l=localStorage.getItem('amazon-untold-lang-v1');if(l==='bn'||l==='en')setLang(l);
   const d=localStorage.getItem('amazon-untold-theme-v1');if(d)setDark(d==='dark');
   const h=location.hash.replace('#','');if(chapters.some(c=>c.id===h))setView(h);},[]);
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('amazon-untold-theme-v1',dark?'dark':'light')},[dark]);
  useEffect(()=>{localStorage.setItem('amazon-untold-lang-v1',lang);document.documentElement.lang=lang},[lang]);
- const go=(v:string)=>{setView(v);history.replaceState(null,'',v==='home'?'#':'#'+v);window.scrollTo({top:0,behavior:'smooth'})};
+ useEffect(()=>{const on=()=>{setScrolled(window.scrollY>24);const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;setProgress(max>0?Math.min(100,window.scrollY/max*100):0)};on();window.addEventListener('scroll',on,{passive:true});return()=>window.removeEventListener('scroll',on)},[]);
+ const go=(v:string)=>{setMenu(false);setView(v);history.replaceState(null,'',v==='home'?'#':'#'+v);window.scrollTo({top:0,behavior:'smooth'})};
+ const goSection=(id:string)=>{setMenu(false);const scroll=()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});if(view!=='home'){setView('home');history.replaceState(null,'','#');setTimeout(scroll,80)}else scroll()};
+ const sections:[string,string][]=[['chapters',T.chapters[lang]],['timeline',T.timeline[lang]],['faq',T.faq[lang]],['sources',T.sources[lang]],['about',T.about[lang]]];
  const ch=chapters.find(c=>c.id===view);const idx=ch?chapters.indexOf(ch):-1;
  return <div>
- <header><div className="bar">
-  <div className="logo" onClick={()=>go('home')}>🌿 Amazon <span>Untold</span></div><div className="spacer"/>
-  <button className={lang==='en'?'on':''} onClick={()=>setLang('en')}>EN</button>
-  <button className={lang==='bn'?'on':''} onClick={()=>setLang('bn')}>বাংলা</button>
-  <button onClick={()=>setDark(!dark)} aria-label="theme">{dark?'☀️':'🌙'}</button></div>
-  <nav><button className={view==='home'?'on':''} onClick={()=>go('home')}>{T.home[lang]}</button>
-  {chapters.map(c=><button key={c.id} className={view===c.id?'on':''} onClick={()=>go(c.id)}>{c.icon} {c.title[lang]}</button>)}</nav>
+ <header className={scrolled?'scrolled':''}><div className="progress" style={{width:progress+'%'}} aria-hidden="true"/>
+  <div className="bar">
+   <button type="button" className="brand" onClick={()=>go('home')} aria-label="Amazon Untold — home">
+    <span className="brandMark" aria-hidden="true">🌿</span>
+    <span className="brandText"><strong>Amazon <em>Untold</em></strong><small>{T.tagline[lang]}</small></span>
+   </button>
+   <nav className="deskNav" aria-label="Sections">
+    <button type="button" className={view==='home'?'on':''} onClick={()=>go('home')}>{T.home[lang]}</button>
+    {sections.map(([id,label])=><button type="button" key={id} onClick={()=>goSection(id)}>{label}</button>)}
+   </nav>
+   <div className="spacer"/>
+   <div className="seg" role="group" aria-label="Language">
+    <button type="button" className={lang==='en'?'on':''} aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button>
+    <button type="button" className={lang==='bn'?'on':''} aria-pressed={lang==='bn'} onClick={()=>setLang('bn')}>বাংলা</button>
+   </div>
+   <button type="button" className="iconBtn" onClick={()=>setDark(!dark)} aria-label={dark?'Light theme':'Dark theme'} title={dark?'Light':'Dark'}>{dark?'☀️':'🌙'}</button>
+   <button type="button" className="iconBtn burger" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu?T.close[lang]:T.menu[lang]}>{menu?'✕':'☰'}</button>
+  </div>
+  <nav className="chapterStrip" aria-label="Chapters">
+   {chapters.map(c=><button type="button" key={c.id} className={view===c.id?'on':''} aria-current={view===c.id?'page':undefined} onClick={()=>go(c.id)}>{c.icon} {c.title[lang]}</button>)}
+  </nav>
+  {menu&&<div className="mobileMenu" id="mobile-menu">
+   <nav aria-label="Sections">
+    <button type="button" className={view==='home'?'on':''} onClick={()=>go('home')}>🏠 {T.home[lang]}</button>
+    {sections.map(([id,label])=><button type="button" key={id} onClick={()=>goSection(id)}>{label}</button>)}
+   </nav>
+   <p className="menuHead">{T.chapters[lang]}</p>
+   <nav className="menuChapters" aria-label="Chapters">
+    {chapters.map(c=><button type="button" key={c.id} className={view===c.id?'on':''} onClick={()=>go(c.id)}><span aria-hidden="true">{c.icon}</span> {c.title[lang]}</button>)}
+   </nav>
+  </div>}
  </header>
  {!ch&&<main>
   <section className="hero"><img src={IMAGES.hero} alt="Amazon river through rainforest"/>
@@ -46,13 +80,13 @@ export default function Page(){
     <img src={c.img} alt={c.title.en}/><div><div>{c.icon}</div><h3>{c.title[lang]}</h3>
     <p className="muted">{c.tag[lang]}</p><p className="muted">{c.intro[lang]}</p></div></article>)}
   </div></section>
-  <section className="wrap"><h2>{T.tlH[lang]}</h2><div className="timeline">
+  <section className="wrap" id="timeline"><h2>{T.tlH[lang]}</h2><div className="timeline">
    {timeline.map((t,i)=><div className="tl" key={i}><strong>{t.y[lang]}</strong><span className="muted">{t.t[lang]}</span></div>)}
   </div></section>
-  <section className="wrap"><h2>{T.faqH[lang]}</h2>
+  <section className="wrap" id="faq"><h2>{T.faqH[lang]}</h2>
    {faq.map((f,i)=><details key={i}><summary>{f.q[lang]}</summary><p className="muted">{f.a[lang]}</p></details>)}
-   <h2 style={{marginTop:44}}>{T.srcH[lang]}</h2><p className="lead muted">{T.srcP[lang]}</p>
-   <h2 style={{marginTop:44}}>{T.aboutH[lang]}</h2><p className="lead muted">{T.aboutP[lang]}</p>
+   <h2 id="sources" style={{marginTop:44}}>{T.srcH[lang]}</h2><p className="lead muted">{T.srcP[lang]}</p>
+   <h2 id="about" style={{marginTop:44}}>{T.aboutH[lang]}</h2><p className="lead muted">{T.aboutP[lang]}</p>
   </section>
  </main>}
  {ch&&<main>
@@ -66,6 +100,30 @@ export default function Page(){
    <p style={{marginTop:36}}><button className="on" onClick={()=>go(chapters[(idx+1)%chapters.length].id)}>{T.next[lang]} {chapters[(idx+1)%chapters.length].title[lang]}</button></p>
   </article>
  </main>}
- <footer>🌿 Amazon Untold — {lang==='en'?'by Isahak Ali':'ইসাহাক আলী'}<br/>
-  <a href="https://amazonuntoldisahak.wordpress.com/">WordPress</a> · <a href="https://github.com/isahakdev">GitHub</a> · <a href="https://isahakdev.github.io/isahak-ali-3d-portfolio/">3D Portfolio</a>
- </footer></div>}
+ <footer>
+  <div className="footGrid">
+   <div className="footBrand">
+    <button type="button" className="brand footBrandBtn" onClick={()=>go('home')} aria-label="Amazon Untold — home">
+     <span className="brandMark" aria-hidden="true">🌿</span>
+     <span className="brandText"><strong>Amazon <em>Untold</em></strong><small>{T.tagline[lang]}</small></span>
+    </button>
+    <p>{T.footAbout[lang]}</p>
+   </div>
+   <nav aria-label="Footer chapters"><h3>{T.exploreH[lang]}</h3>
+    <button type="button" onClick={()=>go('home')}>{T.home[lang]}</button>
+    {chapters.map(c=><button type="button" key={c.id} onClick={()=>go(c.id)}>{c.icon} {c.title[lang]}</button>)}
+   </nav>
+   <div><h3>{T.authorH[lang]}</h3><p>{T.authorP[lang]}</p>
+    <p className="footLinks">
+     <a href="https://isahakdev.github.io/isahak-ali-3d-portfolio/">3D Portfolio</a>
+     <a href="https://github.com/isahakdev">GitHub</a>
+     <a href="https://www.linkedin.com/in/md-isahak-ali">LinkedIn</a>
+     <a href="https://amazonuntoldisahak.wordpress.com/">WordPress</a>
+    </p>
+    <h3>{T.sources[lang]}</h3><p className="footSrc">{T.srcP[lang]}</p>
+   </div>
+  </div>
+  <div className="footBottom"><span>© {new Date().getFullYear()} {T.rights[lang]}</span>
+   <button type="button" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>↑ {T.top[lang]}</button></div>
+ </footer>
+ {scrolled&&<button type="button" className="toTop" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})} aria-label={T.top[lang]} title={T.top[lang]}>↑</button>}</div>}
